@@ -11,12 +11,6 @@ window.CSNApp = (function () {
     'Central Region': '中部地区',
     'Northeast Region': '东北地区',
   };
-  const ZONE_SHORT = {
-    'Eastern Region': '东部 Eastern',
-    'Western Region': '西部 Western',
-    'Central Region': '中部 Central',
-    'Northeast Region': '东北 Northeast',
-  };
   const ZONE_COLORS = {
     'Eastern Region': '#005BAC',
     'Western Region': '#0D9488',
@@ -38,11 +32,12 @@ window.CSNApp = (function () {
     '四川航空': '#E11D48',
   };
   const CAT_META = {
-    'Core Routes':        { zh: '核心干线', color: '#005BAC', bg: '#EFF6FF', desc: '里程>1000km 且份额≥25%', action: '精细收益管理 · 稳固核心枢纽份额' },
-    'Premium Routes':     { zh: '溢价标杆', color: '#D97706', bg: '#FEF3C7', desc: '价格指数≥1.1 且准点优势≥5%', action: '梯次提价与商务增值 · 强化准点品牌' },
-    'Competitive Routes': { zh: '低价竞争', color: '#0D9488', bg: '#CCFBF1', desc: '最低价份额≥40%', action: '动态收益优化 · 避免过度低价内耗' },
-    'Potential Routes':   { zh: '潜力突破', color: '#7C3AED', bg: '#F3E8FF', desc: '份额<15% 但准点优势>3%', action: '加密黄金时刻 · 借准点口碑抢占份额' },
-    'Standard Routes':    { zh: '常规均衡', color: '#64748B', bg: '#F1F5F9', desc: '其余均衡竞争航线', action: '选择性动态跟价 · 提升休闲客流转化' },
+    'At-Risk Core':       { zh: '高危核心', color: '#DC2626', bg: '#FEF2F2', alert: true,  action: '紧急修复准点/定价失血 · 守住核心份额' },
+    'Core Routes':        { zh: '稳健核心', color: '#005BAC', bg: '#EFF6FF', alert: false, action: '精细收益管理 · 巩固枢纽运力优势' },
+    'Premium Routes':     { zh: '溢价标杆', color: '#D97706', bg: '#FEF3C7', alert: false, action: '梯次提价与商务增值 · 兑现准点溢价' },
+    'Potential Routes':   { zh: '潜力突破', color: '#7C3AED', bg: '#F3E8FF', alert: false, action: '加密黄金时刻 · 借准点口碑抢占份额' },
+    'Competitive Routes': { zh: '低价竞争', color: '#0D9488', bg: '#CCFBF1', alert: false, action: '动态收益优化 · 减少低价内耗' },
+    'Standard Routes':    { zh: '常规均衡', color: '#64748B', bg: '#F1F5F9', alert: false, action: '选择性动态跟价 · 提升淡季转化' },
   };
 
   const state = {
@@ -50,27 +45,31 @@ window.CSNApp = (function () {
     geojson: null,
     currentPage: 'home',
     charts: {},
-    renderedPages: {},
     filters: {
       ovYear: 'All',
       ovZone: 'All',
       prYear: 'All',
       prZone: 'All',
+      prZoneMetric: 'price',      // 'price' | 'yield'
+      prDeepMode: 'yieldDist',    // 'yieldDist' | 'priceGauge' | 'yoyTrend'
       opsWeekend: 'All',
       opsPrime: 'All',
       opsSlot: 'All',
-      opsRadarMode: 'radar',
+      opsRadarMode: 'radar',      // 'radar' | 'dumbbell'
       regZone: 'All',
       regMapMetric: 'csnFlightShare',
+      regRoutesMode: 'share',     // 'share' | 'volume'
       rtCategory: 'All',
       rtProvince: 'All',
       rtCity: 'All',
       rtSearch: '',
-      rtSort: 'totalFlights',
+      rtSort: 'oppRevWan',
+      simRisk: 2.5,               // %
+      simPot: 3.0,                // pp
+      simPrem: 1.5,               // %
     },
   };
 
-  // Format helpers
   const fmtInt = (n) => Math.round(n || 0).toLocaleString('en-US');
   const fmtWan = (n) => {
     if (n >= 1e8) return (n / 1e8).toFixed(2) + ' 亿';
@@ -79,6 +78,7 @@ window.CSNApp = (function () {
   };
   const fmtPct = (v, d = 1) => ((v || 0) * 100).toFixed(d) + '%';
   const fmtPrice = (v) => '¥' + Math.round(v || 0).toLocaleString('en-US');
+  const fmtYield = (v) => '¥' + Number(v || 0).toFixed(2) + '/km';
 
   function getChart(domId) {
     const el = document.getElementById(domId);
@@ -111,7 +111,6 @@ window.CSNApp = (function () {
       btn.classList.toggle('active', btn.dataset.page === pageId);
     });
 
-    // Close mobile sidebar if open
     const sb = document.getElementById('sidebar');
     if (sb) sb.classList.remove('open');
 
@@ -119,7 +118,6 @@ window.CSNApp = (function () {
       history.replaceState(null, '', '#' + pageId);
     }
 
-    // Scroll top
     window.scrollTo({ top: 0, behavior: 'instant' });
 
     if (state.data) {
@@ -151,20 +149,32 @@ window.CSNApp = (function () {
     });
   }
 
+  function syncHubPills(city) {
+    document.querySelectorAll('#rtHubPills .pill').forEach((b) => {
+      b.classList.toggle('active', b.dataset.city === city);
+    });
+  }
+
   function bindEvents() {
-    // Sidebar nav
     document.getElementById('navList').addEventListener('click', (e) => {
       const btn = e.target.closest('.nav-item');
       if (btn) switchPage(btn.dataset.page);
     });
 
-    // Home story cards & CTA buttons
     document.addEventListener('click', (e) => {
       const goto = e.target.closest('[data-goto]');
-      if (goto) switchPage(goto.dataset.goto);
+      if (goto) {
+        const targetPage = goto.dataset.goto;
+        const targetCat = goto.dataset.cat;
+        if (targetCat) {
+          state.filters.rtCategory = targetCat;
+          const sel = document.getElementById('rtCategoryFilter');
+          if (sel) sel.value = targetCat;
+        }
+        switchPage(targetPage);
+      }
     });
 
-    // Mobile drawer
     const menuBtn = document.getElementById('mobileMenuBtn');
     if (menuBtn) {
       menuBtn.addEventListener('click', () => {
@@ -172,59 +182,49 @@ window.CSNApp = (function () {
       });
     }
 
-    // Page 2 filters
+    // Page 2
     bindPillGroup('ovYearFilter', (v) => { state.filters.ovYear = v; renderPage('overview'); });
     document.getElementById('ovZoneFilter').addEventListener('change', (e) => {
-      state.filters.ovZone = e.target.value;
-      renderPage('overview');
+      state.filters.ovZone = e.target.value; renderPage('overview');
     });
 
-    // Page 3 filters
+    // Page 3
     bindPillGroup('prYearFilter', (v) => { state.filters.prYear = v; renderPage('price'); });
     document.getElementById('prZoneFilter').addEventListener('change', (e) => {
-      state.filters.prZone = e.target.value;
-      renderPage('price');
+      state.filters.prZone = e.target.value; renderPage('price');
     });
+    bindPillGroup('prMetricToggle', (m) => { state.filters.prZoneMetric = m; renderPage('price'); });
+    bindPillGroup('prDeepToggle', (m) => { state.filters.prDeepMode = m; renderPage('price'); });
 
-    // Page 4 filters
+    // Page 4
     bindPillGroup('opsWeekendFilter', (v) => { state.filters.opsWeekend = v; renderPage('operations'); });
     bindPillGroup('opsPrimeFilter', (v) => { state.filters.opsPrime = v; renderPage('operations'); });
     document.getElementById('opsSlotFilter').addEventListener('change', (e) => {
-      state.filters.opsSlot = e.target.value;
-      renderPage('operations');
+      state.filters.opsSlot = e.target.value; renderPage('operations');
     });
-    bindPillGroup('opsRadarToggle', (m) => {
-      state.filters.opsRadarMode = m;
-      renderPage('operations');
-    });
+    bindPillGroup('opsRadarToggle', (m) => { state.filters.opsRadarMode = m; renderPage('operations'); });
 
-    // Page 5 filters
+    // Page 5
     bindPillGroup('regZoneFilter', (v) => { state.filters.regZone = v; renderPage('regional'); });
     document.getElementById('regMapMetric').addEventListener('change', (e) => {
-      state.filters.regMapMetric = e.target.value;
-      renderPage('regional');
+      state.filters.regMapMetric = e.target.value; renderPage('regional');
     });
+    bindPillGroup('regRoutesToggle', (m) => { state.filters.regRoutesMode = m; renderPage('regional'); });
 
-    // Page 6 filters
+    // Page 6
     document.getElementById('rtCategoryFilter').addEventListener('change', (e) => {
-      state.filters.rtCategory = e.target.value;
-      renderPage('routes');
+      state.filters.rtCategory = e.target.value; renderPage('routes');
     });
     document.getElementById('rtProvinceFilter').addEventListener('change', (e) => {
       state.filters.rtProvince = e.target.value;
-      if (e.target.value !== 'All') {
-        state.filters.rtCity = 'All';
-        syncHubPills('All');
-      }
+      if (e.target.value !== 'All') { state.filters.rtCity = 'All'; syncHubPills('All'); }
       renderPage('routes');
     });
     document.getElementById('rtSearchInput').addEventListener('input', (e) => {
-      state.filters.rtSearch = e.target.value.trim();
-      renderPage('routes');
+      state.filters.rtSearch = e.target.value.trim(); renderPage('routes');
     });
     document.getElementById('rtSortSelect').addEventListener('change', (e) => {
-      state.filters.rtSort = e.target.value;
-      renderPage('routes');
+      state.filters.rtSort = e.target.value; renderPage('routes');
     });
     bindPillGroup('rtHubPills', (city) => {
       state.filters.rtCity = city;
@@ -235,16 +235,24 @@ window.CSNApp = (function () {
       renderPage('routes');
     });
 
+    // What-If Sliders
+    const bindSlider = (id, key, labelId, suffix) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        state.filters[key] = parseFloat(el.value);
+        document.getElementById(labelId).textContent = `+${parseFloat(el.value).toFixed(1)}${suffix}`;
+        if (window.updateWhatIfSimulator) window.updateWhatIfSimulator();
+      });
+    };
+    bindSlider('simRisk', 'simRisk', 'simValRisk', '%');
+    bindSlider('simPot', 'simPot', 'simValPot', ' pp');
+    bindSlider('simPrem', 'simPrem', 'simValPrem', '%');
+
     window.addEventListener('resize', resizeVisibleCharts);
     window.addEventListener('hashchange', () => {
       const h = (window.location.hash || '#home').replace('#', '');
       switchPage(h, false);
-    });
-  }
-
-  function syncHubPills(city) {
-    document.querySelectorAll('#rtHubPills .pill').forEach((b) => {
-      b.classList.toggle('active', b.dataset.city === city);
     });
   }
 
@@ -276,13 +284,13 @@ window.CSNApp = (function () {
     } catch (err) {
       console.error('Failed to load dashboard data:', err);
       document.getElementById('loadingOverlay').innerHTML =
-        `<div class="loader-card"><div class="loader-text" style="color:#B91C1C;">数据加载失败：请通过 HTTP 本地服务器或网页托管打开本页面（不要直接双击 file:// 打开，以免浏览器拦截 JSON 请求）。</div></div>`;
+        `<div class="loader-card"><div class="loader-text" style="color:#B91C1C;">数据加载失败：请通过 HTTP 服务或 GitHub Pages 访问本页面。</div></div>`;
       return;
     } finally {
       const ov = document.getElementById('loadingOverlay');
       if (ov && state.data) {
         ov.classList.add('hidden');
-        setTimeout(() => { ov.style.display = 'none'; }, 280);
+        setTimeout(() => { ov.style.display = 'none'; }, 260);
       }
     }
   }
@@ -290,7 +298,8 @@ window.CSNApp = (function () {
   document.addEventListener('DOMContentLoaded', init);
 
   return {
-    ZONES, ZONE_ZH, ZONE_SHORT, ZONE_COLORS, AIRLINE_COLORS, CAT_META,
-    state, fmtInt, fmtWan, fmtPct, fmtPrice, getChart, switchPage, renderPage, syncHubPills,
+    ZONES, ZONE_ZH, ZONE_COLORS, AIRLINE_COLORS, CAT_META,
+    state, fmtInt, fmtWan, fmtPct, fmtPrice, fmtYield,
+    getChart, switchPage, renderPage, syncHubPills,
   };
 })();
