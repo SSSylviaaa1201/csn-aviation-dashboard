@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>China Southern Airlines (CSN) · 中国航空竞争格局数据可视化看板 (2022–2024)</title>
+  <link rel="icon" type="image/png" href="./assets/csn-logo.png" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="./vendor/echarts.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Persistent Left Navigation Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="brand-header">
+        <img src="./assets/csn-logo.png" alt="China Southern Airlines Logo" class="brand-logo" />
+        <div class="brand-text">
+          <div class="brand-title">南方航空 · CSN</div>
+          <div class="brand-sub">Aviation Analytics 2022–2024</div>
+        </div>
+      </div>
+
+      <div class="nav-section-label">DASHBOARD STORYLINE</div>
+      <nav class="nav-list" id="navList">
+        <button class="nav-item active" data-page="home" type="button">
+          <span class="nav-num">01</span>
+          <span class="nav-copy">
+            <span class="nav-en">Home Overview</span>
+            <span class="nav-zh">封面与全局定位</span>
+          </span>
+        </button>
+        <button class="nav-item" data-page="overview" type="button">
+          <span class="nav-num">02</span>
+          <span class="nav-copy">
+            <span class="nav-en">CSN Overview</span>
+            <span class="nav-zh">规模份额与网络流向</span>
+          </span>
+        </button>
+        <button class="nav-item" data-page="price" type="button">
+          <span class="nav-num">03</span>
+          <span class="nav-copy">
+            <span class="nav-en">Price Analysis</span>
+            <span class="nav-zh">定价指数与客座平衡</span>
+          </span>
+        </button>
+        <button class="nav-item" data-page="operations" type="button">
+          <span class="nav-num">04</span>
+          <span class="nav-copy">
+            <span class="nav-en">Operations &amp; Efficiency</span>
+            <span class="nav-zh">枢纽准点与黄金时段</span>
+          </span>
+        </button>
+        <button class="nav-item" data-page="regional" type="button">
+          <span class="nav-num">05</span>
+          <span class="nav-copy">
+            <span class="nav-en">Regional Analysis</span>
+            <span class="nav-zh">四大经济区竞争格局</span>
+          </span>
+        </button>
+        <button class="nav-item" data-page="routes" type="button">
+          <span class="nav-num">06</span>
+          <span class="nav-copy">
+            <span class="nav-en">Route Optimization</span>
+            <span class="nav-zh">航线矩阵与优化策略</span>
+          </span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="data-footnote">
+          <div>样本规模：<strong>1,037,279</strong> 条航班</div>
+          <div>周期：2022.01 – 2024.12 · 3,058 条航线</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Top Bar -->
+    <header class="mobile-header">
+      <div class="mobile-brand">
+        <img src="./assets/csn-logo.png" alt="CSN Logo" />
+        <span>南方航空 · 竞争格局看板</span>
+      </div>
+      <div class="mobile-actions">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Viewport -->
+    <main class="main-content" id="mainContent">
+      <!-- Loading Overlay -->
+      <div class="loading-overlay" id="loadingOverlay">
+        <div class="loader-card">
+          <img src="./assets/csn-logo.png" alt="CSN" class="loader-logo" />
+          <div class="loader-spinner"></div>
+          <div class="loader-text">正在加载 103.7 万条中国民航预聚合数据与地图...</div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- PAGE 1: HOME                                                 -->
+      <!-- ============================================================ -->
+      <section class="page-view active" id="page-home">
+        <div class="hero-banner">
+          <div class="hero-scrim"></div>
+          <div class="hero-inner">
+            <div class="hero-top-row">
+              <span class="hero-pill">
+                <span class="dot-live"></span>
+                2022–2024 国内航线竞争全景 · 1,037,279 条清洗航班样本
+              </span>
+              <span class="hero-author">Aviation Strategy &amp; Competitive Intelligence · 孙尹泺</span>
+            </div>
+
+            <div class="hero-headline-block">
+              <div class="hero-eyebrow">CHINA SOUTHERN AIRLINES · STRATEGIC PERSPECTIVE</div>
+              <h1 class="hero-title">China's Airline Competition Landscape</h1>
+              <p class="hero-subtitle">中国民航国内竞争格局分析（2022–2024）—— 从中国南方航空视角拆解网络覆盖、定价纪律、枢纽准点与航线优化策略</p>
+            </div>
+
+            <div class="hero-cta-row">
+              <button class="btn-primary-hero" data-goto="overview" type="button">
+                <span>开始探索交互看板</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </button>
+              <button class="btn-ghost-hero" data-goto="routes" type="button">
+                直达航线优化决策矩阵
+              </button>
+            </div>
+
+            <!-- 4 National Benchmark KPI Cards -->
+            <div class="hero-kpi-grid" id="homeKpiGrid">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Executive Storyline Cards -->
+        <div class="home-section">
+          <div class="section-header-row">
+            <div>
+              <h2 class="section-title">五维分析故事线 · Analytical Storyline</h2>
+              <p class="section-desc">点击任意专题卡片直达交互页面，所有图表均支持联动筛选与细节悬停探查</p>
+            </div>
+            <div class="story-badge">核心结论：强网络广度 (37.2%) · 理性定价 (1.0025) · 全区准点领先</div>
+          </div>
+
+          <div class="story-grid">
+            <article class="story-card" data-goto="overview">
+              <div class="story-card-head">
+                <span class="story-tag">02 · OVERVIEW</span>
+                <span class="story-metric" id="storyMetricOverview">37.2% 航线覆盖</span>
+              </div>
+              <h3>南航全景：规模与网络广度</h3>
+              <p>航班份额 17.0%，却覆盖全国 37.2% 的航线网络；广东/北京/新疆等核心基地辐射四大经济区。</p>
+              <div class="story-link">进入全景分析 →</div>
+            </article>
+
+            <article class="story-card" data-goto="price">
+              <div class="story-card-head">
+                <span class="story-tag">03 · PRICING</span>
+                <span class="story-metric" id="storyMetricPrice">指数 1.0025</span>
+              </div>
+              <h3>定价策略：克制价格战与满载平衡</h3>
+              <p>南航均价 ¥866 与行业 ¥864 持平，但最低价份额仅约 15%——守住了收益，也留出休闲航线动态定价空间。</p>
+              <div class="story-link">进入票价分析 →</div>
+            </article>
+
+            <article class="story-card" data-goto="operations">
+              <div class="story-card-head">
+                <span class="story-tag">04 · OPERATIONS</span>
+                <span class="story-metric" id="storyMetricOps">准点率 83.0%</span>
+              </div>
+              <h3>运营效率：黄金时段与准点溢价</h3>
+              <p>联动全国枢纽拥堵气泡地图与黄金时段旭日图，验证南航在繁忙枢纽仍保持高准点率的品牌护城河。</p>
+              <div class="story-link">进入运营效率 →</div>
+            </article>
+
+            <article class="story-card" data-goto="regional">
+              <div class="story-card-head">
+                <span class="story-tag">05 · REGIONAL</span>
+                <span class="story-metric" id="storyMetricRegional">4 大经济区</span>
+              </div>
+              <h3>区域格局：综合竞争力多维对标</h3>
+              <p>结合中国省份地图、竞争力指数雷达与 100% 堆叠结构图，量化东部/西部激战区与东北优势区。</p>
+              <div class="story-link">进入区域对标 →</div>
+            </article>
+
+            <article class="story-card story-card-accent" data-goto="routes">
+              <div class="story-card-head">
+                <span class="story-tag">06 · OPTIMIZATION</span>
+                <span class="story-metric" id="storyMetricRoutes">1,137 条航线</span>
+              </div>
+              <h3>航线优化：五类战略矩阵与行动清单</h3>
+              <p>按 Core / Premium / Competitive / Potential / Standard 精准分层，提供可搜索、可落地的航线策略表。</p>
+              <div class="story-link">进入航线矩阵 →</div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- PAGE 2: CSN OVERVIEW                                         -->
+      <!-- ============================================================ -->
+      <section class="page-view" id="page-overview">
+        <div class="page-header">
+          <div>
+            <div class="page-eyebrow">02 · NETWORK &amp; SCALE</div>
+            <h1 class="page-title">CSN Overview · 南航全景规模与网络流向</h1>
+          </div>
+          <div class="filter-bar">
+            <div class="filter-group">
+              <span class="filter-label">年份 Year</span>
+              <div class="pill-group" id="ovYearFilter">
+                <button class="pill active" data-val="All" type="button">全部</button>
+                <button class="pill" data-val="2022" type="button">2022</button>
+                <button class="pill" data-val="2023" type="button">2023</button>
+                <button class="pill" data-val="2024" type="button">2024</button>
+              </div>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">出发经济区 Zone</span>
+              <select class="select-input" id="ovZoneFilter" aria-label="Departure Economic Zone">
+                <option value="All">全部经济区 (All Zones)</option>
+                <option value="Eastern Region">东部地区 (Eastern)</option>
+                <option value="Western Region">西部地区 (Western)</option>
+                <option value="Central Region">中部地区 (Central)</option>
+                <option value="Northeast Region">东北地区 (Northeast)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="insight-strip" id="ovInsightStrip"></div>
+
+        <!-- KPI Share Cards (Upgraded with visual comparison bars) -->
+        <div class="kpi-row kpi-row-4" id="ovKpiRow"></div>
+
+        <div class="chart-grid grid-ov-top">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">CSN Flight Distribution by Province</h3>
+                <p class="card-sub">南航出发省份航班分布（树状图 · 按经济区着色，点击可聚焦区域）</p>
+              </div>
+              <span class="badge-chip">Treemap</span>
+            </div>
+            <div class="chart-box" id="chartOvTreemap" style="height: 360px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Top 10 CSN Routes by Flights</h3>
+                <p class="card-sub">南航头部核心干线（按旅客量筛选 Top 10，展示航班量与准点率）</p>
+              </div>
+              <span class="badge-chip">Top 10 Routes</span>
+            </div>
+            <div class="chart-box" id="chartOvTopRoutes" style="height: 360px;"></div>
+          </div>
+        </div>
+
+        <div class="chart-grid grid-ov-bottom">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">CSN Monthly Passenger Trend (2022–2024)</h3>
+                <p class="card-sub">南航月度旅客吞吐季节性趋势（分年度对比）</p>
+              </div>
+              <span class="badge-chip">Seasonal Trend</span>
+            </div>
+            <div class="chart-box" id="chartOvMonthly" style="height: 330px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">CSN Route Flows by Economic Zone</h3>
+                <p class="card-sub">四大经济区起降航线流向分布（清晰区分区内循环与跨区干线）</p>
+              </div>
+              <span class="badge-chip">Zone Flows</span>
+            </div>
+            <div class="chart-box" id="chartOvSankey" style="height: 330px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- PAGE 3: PRICE ANALYSIS                                       -->
+      <!-- ============================================================ -->
+      <section class="page-view" id="page-price">
+        <div class="page-header">
+          <div>
+            <div class="page-eyebrow">03 · PRICING STRATEGY</div>
+            <h1 class="page-title">Price Analysis · 定价纪律与客座收益平衡</h1>
+          </div>
+          <div class="filter-bar">
+            <div class="filter-group">
+              <span class="filter-label">年份 Year</span>
+              <div class="pill-group" id="prYearFilter">
+                <button class="pill active" data-val="All" type="button">全部</button>
+                <button class="pill" data-val="2022" type="button">2022</button>
+                <button class="pill" data-val="2023" type="button">2023</button>
+                <button class="pill" data-val="2024" type="button">2024</button>
+              </div>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">出发经济区 Zone</span>
+              <select class="select-input" id="prZoneFilter" aria-label="Price Economic Zone">
+                <option value="All">全部经济区 (All Zones)</option>
+                <option value="Eastern Region">东部地区 (Eastern)</option>
+                <option value="Western Region">西部地区 (Western)</option>
+                <option value="Central Region">中部地区 (Central)</option>
+                <option value="Northeast Region">东北地区 (Northeast)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="insight-strip" id="prInsightStrip"></div>
+
+        <div class="kpi-row kpi-row-4" id="prKpiRow"></div>
+
+        <div class="chart-grid grid-2-col">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Average Ticket Price by Zone &amp; Airline</h3>
+                <p class="card-sub">四大经济区主要航司均价对比（南航蓝色高亮，便于识别区域溢价）</p>
+              </div>
+              <span class="badge-chip">6 Airlines</span>
+            </div>
+            <div class="chart-box" id="chartPrZoneAirline" style="height: 370px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">CSN Lowest-Price Share on Top 12 Busy Routes</h3>
+                <p class="card-sub">全国 Top 12 繁忙干线南航最低价占比排序（虚线标注全市场南航均值）</p>
+              </div>
+              <span class="badge-chip">Price Leadership</span>
+            </div>
+            <div class="chart-box" id="chartPrLowestShare" style="height: 370px;"></div>
+          </div>
+        </div>
+
+        <div class="chart-grid grid-1-col">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">CSN Route-Level Price vs Load Factor Proxy (Top 35 Routes · Bubble = Passengers)</h3>
+                <p class="card-sub">南航头部航线均价与单班客量代理四象限分布，识别高价满载明星航线与收益洼地</p>
+              </div>
+              <span class="badge-chip">Yield vs Load</span>
+            </div>
+            <div class="chart-box" id="chartPrScatter" style="height: 410px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- PAGE 4: OPERATIONS & EFFICIENCY                              -->
+      <!-- ============================================================ -->
+      <section class="page-view" id="page-operations">
+        <div class="page-header">
+          <div>
+            <div class="page-eyebrow">04 · OPERATIONS &amp; PUNCTUALITY</div>
+            <h1 class="page-title">Operations &amp; Efficiency · 枢纽拥堵、准点优势与黄金时段</h1>
+          </div>
+          <div class="filter-bar">
+            <div class="filter-group">
+              <span class="filter-label">日期类型</span>
+              <div class="pill-group" id="opsWeekendFilter">
+                <button class="pill active" data-val="All" type="button">全部</button>
+                <button class="pill" data-val="Weekday" type="button">工作日</button>
+                <button class="pill" data-val="Weekend" type="button">周末</button>
+              </div>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">黄金时段</span>
+              <div class="pill-group" id="opsPrimeFilter">
+                <button class="pill active" data-val="All" type="button">全部</button>
+                <button class="pill" data-val="Prime Time" type="button">Prime Time</button>
+                <button class="pill" data-val="Non-Prime Time" type="button">Non-Prime</button>
+              </div>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">起飞时段</span>
+              <select class="select-input" id="opsSlotFilter" aria-label="Time Slot">
+                <option value="All">全天时段</option>
+                <option value="Early Morning (0-6)">凌晨 (0-6h)</option>
+                <option value="Morning (6-12)">上午 (6-12h)</option>
+                <option value="Afternoon (12-18)">下午 (12-18h)</option>
+                <option value="Evening (18-24)">晚间 (18-24h)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="insight-strip" id="opsInsightStrip"></div>
+        <div class="kpi-row kpi-row-4" id="opsKpiRow"></div>
+
+        <div class="chart-grid grid-2-col">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Departure Hub Congestion vs CSN On-Time Rate</h3>
+                <p class="card-sub">全国 Top 45 枢纽航班拥堵度（气泡大小）与南航准点率（颜色）空间分布</p>
+              </div>
+              <span class="badge-chip">Hub Congestion</span>
+            </div>
+            <div class="chart-box" id="chartOpsHubMap" style="height: 390px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Regional Departure Efficiency (CSN vs Market)</h3>
+                <p class="card-sub">四大经济区准点率多维对标，支持在雷达图与差值哑铃图之间切换</p>
+              </div>
+              <div class="mini-toggle" id="opsRadarToggle">
+                <button class="mini-btn active" data-mode="radar" type="button">雷达图</button>
+                <button class="mini-btn" data-mode="dumbbell" type="button">差值哑铃图</button>
+              </div>
+            </div>
+            <div class="chart-box" id="chartOpsRadar" style="height: 390px;"></div>
+          </div>
+        </div>
+
+        <div class="chart-grid grid-2-col">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Prime Time Premium Scatter (Top 15 Airlines)</h3>
+                <p class="card-sub">航司均价 vs 准点率定位（气泡=航班量，标出右上角“高价值高准点 Sweet Spot”）</p>
+              </div>
+              <span class="badge-chip">Sweet Spot</span>
+            </div>
+            <div class="chart-box" id="chartOpsScatter" style="height: 380px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">CSN Prime Time &amp; Time Slot Distribution</h3>
+                <p class="card-sub">南航客运量按黄金时段（内圈）与四段起飞时间（外圈）旭日拆解，悬停查看准点率与延误</p>
+              </div>
+              <span class="badge-chip">Sunburst</span>
+            </div>
+            <div class="chart-box" id="chartOpsSunburst" style="height: 380px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- PAGE 5: REGIONAL ANALYSIS                                    -->
+      <!-- ============================================================ -->
+      <section class="page-view" id="page-regional">
+        <div class="page-header">
+          <div>
+            <div class="page-eyebrow">05 · REGIONAL COMPETITION</div>
+            <h1 class="page-title">Regional Analysis · 四大经济区竞争格局与省级透视</h1>
+          </div>
+          <div class="filter-bar">
+            <div class="filter-group">
+              <span class="filter-label">聚焦经济区</span>
+              <div class="pill-group" id="regZoneFilter">
+                <button class="pill active" data-val="All" type="button">全国</button>
+                <button class="pill" data-val="Eastern Region" type="button">东部</button>
+                <button class="pill" data-val="Western Region" type="button">西部</button>
+                <button class="pill" data-val="Central Region" type="button">中部</button>
+                <button class="pill" data-val="Northeast Region" type="button">东北</button>
+              </div>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">地图填色指标</span>
+              <select class="select-input" id="regMapMetric" aria-label="Province Map Metric">
+                <option value="csnFlightShare">CSN 航班市场份额 (%)</option>
+                <option value="csnRoutes">CSN 覆盖航线数 (条)</option>
+                <option value="csnOtp">CSN 平均准点率 (%)</option>
+                <option value="csnPrice">CSN 平均票价 (¥)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="insight-strip" id="regInsightStrip"></div>
+
+        <div class="chart-grid grid-reg-top">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">China Provincial Network &amp; Market Dominance</h3>
+                <p class="card-sub">全国 34 省级行政区航线网络与南航主导度分布，支持 4 项指标自由切换</p>
+              </div>
+              <span class="badge-chip">Provincial Map</span>
+            </div>
+            <div class="chart-box" id="chartRegMap" style="height: 400px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Airline Competitive Index by Economic Zone</h3>
+                <p class="card-sub">四大经济区综合竞争力指数（30%航班 + 35%最低价 + 30%航线 + 5%客流 · 归一化对标 Top 3）</p>
+              </div>
+              <span class="badge-chip">Composite Index</span>
+            </div>
+            <div class="chart-box" id="chartRegRadar" style="height: 400px;"></div>
+          </div>
+        </div>
+
+        <div class="chart-grid grid-reg-bottom">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Airline Route Share Structure by Zone (Top 5 Airlines)</h3>
+                <p class="card-sub">头部 5 大航司在四大经济区的航线占比结构（100% 水平堆叠条形图）</p>
+              </div>
+              <span class="badge-chip">100% Stacked Bar</span>
+            </div>
+            <div class="chart-box" id="chartRegShareBar" style="height: 320px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Airline Route Volume by Economic Zone</h3>
+                <p class="card-sub">头部航司在四大经济区的绝对航线数量对比（突出东部/西部主战场规模）</p>
+              </div>
+              <span class="badge-chip">Grouped Bar</span>
+            </div>
+            <div class="chart-box" id="chartRegRoutesBar" style="height: 320px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Regional On-Time Performance Benchmark</h3>
+                <p class="card-sub">四大经济区代表航司准点率对比（Y 轴聚焦 70%–96%，虚线标注全国行业均值）</p>
+              </div>
+              <span class="badge-chip">OTP Benchmark</span>
+            </div>
+            <div class="chart-box" id="chartRegOtpCol" style="height: 320px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- PAGE 6: ROUTE OPTIMIZATION                                   -->
+      <!-- ============================================================ -->
+      <section class="page-view" id="page-routes">
+        <div class="page-header">
+          <div>
+            <div class="page-eyebrow">06 · ACTIONABLE STRATEGY</div>
+            <h1 class="page-title">Route Optimization · 南航 1,137 条航线竞争矩阵与优化清单</h1>
+          </div>
+          <div class="filter-bar">
+            <div class="filter-group">
+              <span class="filter-label">战略分类</span>
+              <select class="select-input" id="rtCategoryFilter" aria-label="Route Category">
+                <option value="All">全部分类 (All 5 Categories)</option>
+                <option value="Core Routes">Core Routes (核心干线)</option>
+                <option value="Premium Routes">Premium Routes (溢价标杆)</option>
+                <option value="Competitive Routes">Competitive Routes (低价竞争)</option>
+                <option value="Potential Routes">Potential Routes (潜力突破)</option>
+                <option value="Standard Routes">Standard Routes (常规均衡)</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">出发省份</span>
+              <select class="select-input" id="rtProvinceFilter" aria-label="Departure Province">
+                <option value="All">全部省份</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">搜索城市/航线</span>
+              <input type="search" class="search-input" id="rtSearchInput" placeholder="如：广州、北京、上海..." />
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Hub Pills (Replacing the 720px skinny vertical city slicer!) -->
+        <div class="hub-quick-bar">
+          <span class="hub-quick-label">热门枢纽快选：</span>
+          <div class="pill-group" id="rtHubPills">
+            <button class="pill active" data-city="All" type="button">全国枢纽</button>
+            <button class="pill" data-city="广州" type="button">广州</button>
+            <button class="pill" data-city="北京" type="button">北京</button>
+            <button class="pill" data-city="上海" type="button">上海</button>
+            <button class="pill" data-city="深圳" type="button">深圳</button>
+            <button class="pill" data-city="乌鲁木齐" type="button">乌鲁木齐</button>
+            <button class="pill" data-city="成都" type="button">成都</button>
+            <button class="pill" data-city="重庆" type="button">重庆</button>
+            <button class="pill" data-city="武汉" type="button">武汉</button>
+            <button class="pill" data-city="沈阳" type="button">沈阳</button>
+            <button class="pill" data-city="长沙" type="button">长沙</button>
+          </div>
+        </div>
+
+        <!-- 5 Clickable Strategic Category Summary Cards -->
+        <div class="cat-cards-row" id="rtCatCards"></div>
+
+        <div class="chart-grid grid-rt-main">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">CSN Route Competition Matrix: On-Time Advantage vs Price Index</h3>
+                <p class="card-sub">气泡大小 = 航线总航班量；虚线划分 Price Index=1.0 与准点优势=0pp 四大战略象限（支持滚轮缩放）</p>
+              </div>
+              <span class="badge-chip">4-Quadrant Matrix</span>
+            </div>
+            <div class="chart-box" id="chartRtScatter" style="height: 430px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Selected Routes Origin Distribution</h3>
+                <p class="card-sub">当前筛选航线的出发省份分布（点击省份可联动筛选左侧矩阵与下方清单）</p>
+              </div>
+              <span class="badge-chip">Interactive Map</span>
+            </div>
+            <div class="chart-box" id="chartRtMap" style="height: 430px;"></div>
+          </div>
+        </div>
+
+        <!-- Actionable Route Table -->
+        <div class="card table-card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Actionable Route Optimization Table · 可落地航线优化行动清单</h3>
+              <p class="card-sub">按航班量、价格指数与准点优势多维排序，为每条航线自动匹配差异化业务策略</p>
+            </div>
+            <div class="table-controls">
+              <span class="table-count" id="rtTableCount">共 0 条航线</span>
+              <select class="select-input select-sm" id="rtSortSelect" aria-label="Sort Routes">
+                <option value="totalFlights">按总航班量降序</option>
+                <option value="csnFlights">按南航航班量降序</option>
+                <option value="priceIndex">按价格指数降序</option>
+                <option value="otpAdv">按准点率优势降序</option>
+                <option value="otpAdvAsc">按准点短板优先 (升序)</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>航线 Route</th>
+                  <th>战略分层</th>
+                  <th class="num">南航/总航班</th>
+                  <th class="num">南航份额</th>
+                  <th class="num">南航均价 / 市场</th>
+                  <th class="num">价格指数</th>
+                  <th class="num">准点优势</th>
+                  <th class="num">最低价份额</th>
+                  <th>建议策略 Action</th>
+                </tr>
+              </thead>
+              <tbody id="rtTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./js/app.js"></script>
+  <script src="./js/charts-p1-p3.js"></script>
+  <script src="./js/charts-p4-p6.js"></script>
+</body>
+</html>
